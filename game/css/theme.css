@@ -1,0 +1,424 @@
+/* Nebula Cartographer — deep-space theme. No external assets: every
+   colour, glow and panel is drawn with plain CSS. */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050914;
+  color: #e8f2ff;
+  font-family: "Courier New", ui-monospace, monospace;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- HUD ---- */
+
+#hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(5, 9, 20, 0.82);
+  border-bottom: 1px solid rgba(120, 180, 255, 0.35);
+  font-size: 13px;
+  z-index: 10;
+}
+
+.hud-block {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.game-name {
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #ffd166;
+}
+
+.hud-resources b,
+.hud-progress b {
+  color: #7ef0d4;
+}
+
+.bar-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.bar {
+  width: 110px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.fill {
+  height: 100%;
+  transition: width 0.15s linear;
+}
+
+.fill.fuel {
+  background: #2e9fd9;
+  width: 100%;
+}
+
+.fill.fuel.low {
+  background: #ff5a5a;
+}
+
+.fill.hull {
+  background: #7ef0a0;
+  width: 100%;
+}
+
+button {
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #e8f2ff;
+  background: rgba(46, 127, 217, 0.25);
+  border: 1px solid #2e7fd9;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: rgba(46, 127, 217, 0.5);
+}
+
+button.primary {
+  background: rgba(255, 209, 102, 0.3);
+  border-color: #ffd166;
+  color: #ffd166;
+}
+
+/* ---- Floating readouts ---- */
+
+#nav-info,
+#nav-arrow,
+#low-fuel,
+#docked-badge,
+#toast {
+  position: fixed;
+  left: 14px;
+  padding: 6px 10px;
+  background: rgba(5, 9, 20, 0.82);
+  border: 1px solid rgba(120, 180, 255, 0.35);
+  font-size: 13px;
+  z-index: 9;
+}
+
+#nav-info {
+  top: 74px;
+}
+
+#nav-arrow {
+  top: 106px;
+  display: none;
+  color: #7ef0d4;
+}
+
+#nav-arrow.visible {
+  display: block;
+}
+
+#low-fuel {
+  top: 138px;
+  display: none;
+  color: #ff8a8a;
+  border-color: #ff5a5a;
+}
+
+#low-fuel.visible {
+  display: block;
+}
+
+#docked-badge {
+  top: 170px;
+  display: none;
+  color: #ffd166;
+  border-color: #ffd166;
+}
+
+#docked-badge.visible {
+  display: block;
+}
+
+#toast {
+  top: 202px;
+  display: none;
+  color: #ffd166;
+}
+
+#toast.visible {
+  display: block;
+}
+
+/* ---- Discovery log ---- */
+
+#log-panel {
+  position: fixed;
+  top: 74px;
+  right: 14px;
+  width: 380px;
+  max-height: 62vh;
+  overflow-y: auto;
+  background: rgba(5, 9, 20, 0.85);
+  border: 1px solid rgba(120, 180, 255, 0.35);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  z-index: 9;
+  display: none;
+}
+
+#log-panel.visible {
+  display: block;
+}
+
+#log-panel h2 {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #ffd166;
+  margin-bottom: 8px;
+}
+
+.log-entry {
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.log-entry.world {
+  color: #aee9ff;
+}
+
+.log-entry.anomaly {
+  color: #d9c8ff;
+}
+
+.log-entry.event,
+.log-entry.mission,
+.log-entry.upgrade {
+  color: #ffd166;
+}
+
+.log-sol {
+  color: rgba(200, 220, 255, 0.6);
+  margin-right: 6px;
+}
+
+/* ---- Overlays ---- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 5, 12, 0.72);
+  z-index: 20;
+}
+
+.overlay.visible {
+  display: flex;
+}
+
+.overlay-card {
+  width: min(620px, 92vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #0a1226;
+  border: 1px solid #2e7fd9;
+  padding: 24px 28px;
+  box-shadow: 0 0 60px rgba(46, 127, 217, 0.35);
+}
+
+.overlay-card.wide {
+  width: min(860px, 94vw);
+}
+
+.overlay-card h1 {
+  font-size: 30px;
+  letter-spacing: 4px;
+  color: #ffd166;
+  margin-bottom: 10px;
+}
+
+.overlay-card h2 {
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: #ffd166;
+  margin-bottom: 12px;
+}
+
+.overlay-card p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.tagline {
+  color: #7ef0d4;
+  font-weight: bold;
+}
+
+.gamble {
+  color: #ffb3b3;
+}
+
+.controls {
+  color: rgba(200, 220, 255, 0.8);
+  font-size: 12px;
+}
+
+.overlay-card button {
+  margin-top: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.overlay-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.hint {
+  color: rgba(200, 220, 255, 0.7);
+  font-size: 12px;
+}
+
+/* ---- Star chart ---- */
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.7fr 0.8fr;
+  gap: 10px;
+  padding: 7px 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+}
+
+.chart-name {
+  color: #7ef0d4;
+  font-weight: bold;
+}
+
+/* ---- Upgrade bay ---- */
+
+#upgrade-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.upgrade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 12px;
+  background: rgba(46, 127, 217, 0.12);
+  border: 1px solid #2e7fd9;
+}
+
+.upgrade-card:hover {
+  background: rgba(46, 127, 217, 0.3);
+}
+
+.upgrade-card.owned {
+  border-color: #7ef0a0;
+  background: rgba(126, 240, 160, 0.12);
+}
+
+.upgrade-card.unaffordable {
+  opacity: 0.55;
+}
+
+.upgrade-name {
+  font-weight: bold;
+  color: #ffd166;
+  font-size: 14px;
+}
+
+.upgrade-blurb {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e8f2ff;
+}
+
+.upgrade-cost {
+  font-size: 12px;
+  color: #7ef0d4;
+}
+
+/* ---- Summary ---- */
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+}
+
+#summary-total {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffd166;
+  margin-top: 14px;
+}
+
+#summary-rank {
+  font-size: 16px;
+  color: #7ef0d4;
+}
+
+/* ---- Self-test ---- */
+
+#selftest-output {
+  position: fixed;
+  inset: 0;
+  display: none;
+  background: #050914;
+  color: #e8f2ff;
+  padding: 40px;
+  font-size: 16px;
+  line-height: 1.8;
+  z-index: 30;
+  overflow-y: auto;
+}
+
+#selftest-output.visible {
+  display: block;
+}
+
+#selftest-output .pass {
+  color: #7ef0a0;
+}
+
+#selftest-output .fail {
+  color: #ff8a8a;
+}

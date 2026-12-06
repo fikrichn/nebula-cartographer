@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nebula Cartographer — a space exploration game</title>
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <header id="hud">
+    <div class="hud-block hud-title">
+      <span class="game-name">NEBULA CARTOGRAPHER</span>
+      <span id="stat-sol">SOL 1</span>
+    </div>
+    <div class="hud-block hud-bars">
+      <div class="bar-row"><span id="fuel-text">FUEL 100 / 100</span><div class="bar"><div id="fuel-fill" class="fill fuel"></div></div></div>
+      <div class="bar-row"><span id="hull-text">HULL 100 / 100</span><div class="bar"><div id="hull-fill" class="fill hull"></div></div></div>
+    </div>
+    <div class="hud-block hud-resources">
+      <span>◆ Minerals <b id="stat-minerals">0</b></span>
+      <span>⬡ Artifacts <b id="stat-artifacts">0</b></span>
+      <span>▤ Data <b id="stat-data">0</b></span>
+      <span>SCORE <b id="stat-score">0</b></span>
+    </div>
+    <div class="hud-block hud-progress">
+      <span>Worlds <b id="stat-worlds">0 / 12</b></span>
+      <span>Anomalies <b id="stat-anomalies">0 / 40</b></span>
+      <span>Log <b id="stat-log">0 / 60</b></span>
+      <span>Missions <b id="stat-missions">0 / 6</b></span>
+    </div>
+    <div class="hud-block hud-buttons">
+      <button id="mute-button" type="button">SOUND: ON</button>
+      <button id="pause-button" type="button">PAUSE (P)</button>
+      <button id="chart-button" type="button">STAR CHART (M)</button>
+      <button id="log-button" type="button">LOG (L)</button>
+      <button id="help-button" type="button">HELP</button>
+    </div>
+  </header>
+
+  <div id="nav-info">Click a world or anomaly to set a nav target.</div>
+  <div id="nav-arrow"></div>
+  <div id="low-fuel">⚠ LOW FUEL — dock at Halcyon Base or crack ice worlds</div>
+  <div id="docked-badge">DOCKED AT HALCYON BASE — press U for upgrades</div>
+  <div id="toast"></div>
+
+  <aside id="log-panel" class="visible">
+    <h2 id="log-count">Discovery log — 0 / 60 entries</h2>
+    <div id="log-list"></div>
+  </aside>
+
+  <section id="title-screen" class="overlay visible">
+    <div class="overlay-card">
+      <h1>NEBULA CARTOGRAPHER</h1>
+      <p class="tagline">12 worlds · 40 anomalies · 8 ship systems · 60 log entries · 6 missions</p>
+      <p>You pilot a survey skiff from Halcyon Base into the Veil Nebula. Chart worlds, log anomalies, bring the cargo home. No shooting — the nebula is mapped, not conquered.</p>
+      <p class="gamble">Every thrust, scan and jump burns fuel. Each jump away from base is a bet: return with a full hold, or risk one more jump on a near-empty tank. Fuel at zero means a rescue drone tows you home — and takes half your minerals.</p>
+      <p class="controls">WASD / arrows — thrust &nbsp;·&nbsp; Click — set nav target &nbsp;·&nbsp; J — jump &nbsp;·&nbsp; E — survey (hold) &nbsp;·&nbsp; M — star chart &nbsp;·&nbsp; U — upgrades (docked) &nbsp;·&nbsp; P — pause</p>
+      <button id="begin-button" type="button">BEGIN EXPEDITION</button>
+    </div>
+  </section>
+
+  <section id="chart-overlay" class="overlay">
+    <div class="overlay-card wide">
+      <h2>STAR CHART — THE VEIL NEBULA</h2>
+      <p id="chart-completion">Chart completion: 0%</p>
+      <p id="chart-anomaly-count">0 / 40 anomalies charted</p>
+      <div id="chart-world-list"></div>
+      <p class="hint">Anomaly names stay hidden until charted — or until the Nav Computer is installed.</p>
+      <button id="close-chart-button" type="button">CLOSE (M)</button>
+    </div>
+  </section>
+
+  <section id="upgrade-overlay" class="overlay">
+    <div class="overlay-card wide">
+      <h2>UPGRADE BAY — HALCYON BASE</h2>
+      <p id="upgrade-funds">Minerals: 0 · Data: 0</p>
+      <div id="upgrade-list"></div>
+      <div class="overlay-actions">
+        <button id="undock-button" type="button">UNDOCK</button>
+        <button id="end-expedition-button" type="button" class="primary">END EXPEDITION</button>
+        <button id="close-upgrade-button" type="button">CLOSE (U)</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="summary-overlay" class="overlay">
+    <div class="overlay-card">
+      <h2>EXPEDITION SUMMARY</h2>
+      <p id="summary-reason"></p>
+      <div id="summary-rows"></div>
+      <p id="summary-total">TOTAL SCORE: 0</p>
+      <p id="summary-rank">Rank: Rookie Cartographer</p>
+      <button id="restart-button" type="button">FLY AGAIN</button>
+    </div>
+  </section>
+
+  <section id="pause-overlay" class="overlay">
+    <div class="overlay-card">
+      <h2>PAUSED</h2>
+      <p>Press P or the PAUSE button to resume.</p>
+    </div>
+  </section>
+
+  <section id="help-overlay" class="overlay">
+    <div class="overlay-card">
+      <h2>HOW TO PLAY</h2>
+      <p>Thrust with WASD or the arrow keys. Click a world or anomaly to set it as your nav target — the HUD shows the distance and the jump cost. Press J to jump (6 + distance ÷ 55 fuel). Hold E inside the green scan range to survey a site and bank its yields into your hold and your log.</p>
+      <p>Dock at Halcyon Base to refuel for free and buy ship upgrades with minerals and data. Ice worlds (Glaciem, Frostbite Shelf, Kestrel's Rest) also crack fuel straight into your tank.</p>
+      <p>Fuel at zero strands you: a rescue drone tows you home and takes half your minerals. Hull at zero wrecks the skiff and ends the expedition. End the expedition docked at base for your final score and rank.</p>
+      <p>Score = minerals ×2 + artifacts ×10 + data ×5 + worlds ×25 + anomalies ×5 + log ×3 + missions ×50.</p>
+      <button id="close-help-button" type="button">CLOSE</button>
+    </div>
+  </section>
+
+  <div id="selftest-output"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
